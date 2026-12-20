@@ -4,6 +4,25 @@
 
 Typed schema, migrations, and query builder, built on [Kysely](https://kysely.dev/) and [Valibot](https://valibot.dev/).
 
+Write your database schema once with Valibot. Get typed Kysely queries and SQL migrations from it.
+
+```ts
+import * as v from 'valibot';
+import { defineTable, withDefault, createQueryBuilder, type InferDB } from 'kyt-pg';
+
+export const User = defineTable('User', {
+  email: v.string(),
+  isActive: withDefault(v.boolean(), true),
+});
+
+export type DB = InferDB<{ User: typeof User }>;
+export const db = createQueryBuilder<DB>();
+
+db.selectFrom('User').select(['id', 'email']).where('isActive', '=', true);
+```
+
+`npx kyt-pg schema:diff createUser` then writes the SQL migration.
+
 | Package | Database | Folder |
 |---|---|---|
 | [`kyt-d1`](https://www.npmjs.com/package/kyt-d1) | Cloudflare D1 | [`packages/kyt-d1`](packages/kyt-d1) |
